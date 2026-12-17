@@ -1,232 +1,81 @@
-# ISI Paper — LaTeX Publishing Repository
-
-> Institutional-grade LaTeX scaffolding for the ISI project.
-> Compiles with **XeLaTeX + latexmk + Biber** to produce a journal-ready PDF.
-
----
-
-## Quick Start
-
-### Prerequisites
-
-| Tool | Version | Check |
-|------|---------|-------|
-| TeX Live | 2025+ | `xelatex --version` |
-| latexmk | 4.80+ | `latexmk --version` |
-| Biber | 2.17+ | `biber --version` |
-| VS Code | latest | `code --version` |
-| LaTeX Workshop | latest | Install: `James-Yu.latex-workshop` |
-
-### Build
-
-```bash
-chmod +x scripts/*.sh      # first time only
-./scripts/build.sh          # → output/main.pdf
-```
-
-### Clean
-
-```bash
-./scripts/clean.sh          # removes all build artefacts in output/
-```
-
-### Watch (continuous rebuild)
-
-```bash
-./scripts/watch.sh          # rebuilds on file change; Ctrl+C to stop
-```
-
-### Lint (advisory)
-
-```bash
-./scripts/lint.sh           # runs chktex; never blocks, always exits 0
-```
-
-### VS Code
-
-1. Install the **LaTeX Workshop** extension: `James-Yu.latex-workshop`
-2. Open this folder in VS Code
-3. Save any `.tex` file → auto-build triggers
-4. PDF appears in `output/main.pdf`
-
-> **Forward/inverse search** is configured for [Skim](https://skim-app.sourceforge.io/).
-> Install Skim, then enable "Check for file changes" in Skim → Preferences → Sync.
-
----
-
-## Repository Structure
-
-```
-ISI_Paper/
-├── main.tex                    # Top-level orchestrator
-├── bibliography.bib            # BibLaTeX bibliography database
-├── .latexmkrc                  # latexmk configuration
-├── .gitignore
-│
-├── preamble/
-│   ├── packages.tex            # All \usepackage declarations
-│   ├── formatting.tex          # Page layout, fonts, headings, captions
-│   ├── macros.tex              # Project commands, helpers, colours
-│   └── metadata.tex            # Title, authors, date, PDF metadata
-│
-├── sections/
-│   ├── 00_abstract.tex
-│   ├── 01_introduction.tex
-│   ├── 02_literature_review.tex
-│   ├── 03_methodology.tex
-│   ├── 04_results.tex
-│   ├── 05_discussion.tex
-│   ├── 06_conclusion.tex
-│   └── 07_appendix.tex         # Uncomment in main.tex when needed
-│
-├── figures/                    # All images (PDF, PNG, JPG)
-├── tables/                     # LaTeX table fragments (\input from sections)
-│
-├── scripts/
-│   ├── build.sh                # Full build
-│   ├── clean.sh                # Remove artefacts
-│   ├── lint.sh                 # chktex lint (advisory)
-│   └── watch.sh                # Continuous rebuild
-│
-├── output/                     # Build output (gitignored)
-│   └── main.pdf
-│
-├── .vscode/
-│   └── settings.json           # LaTeX Workshop configuration
-│
-└── .github/
-    └── workflows/
-        └── ci.yml              # GitHub Actions: build on push/PR
-```
-
----
-
-## How To…
-
-### Add a New Section
-
-1. Create `sections/08_newsection.tex`:
-   ```latex
-   % sections/08_newsection.tex
-   \section{New Section Title}\label{sec:new-section}
-
-   Your content here.
-   ```
-2. Add `\input{sections/08_newsection}` in `main.tex` at the desired position.
-
-### Add a Figure
-
-1. Place the image file in `figures/` (prefer PDF for vector, PNG for raster).
-2. Use the helper macro:
-   ```latex
-   \insfig{my-image.pdf}{0.8}{Caption text here.}{my-label}
-   % Reference: \cref{fig:my-label}
-   ```
-   Or manually:
-   ```latex
-   \begin{figure}[htbp]
-     \centering
-     \includegraphics[width=0.8\textwidth]{figures/my-image.pdf}
-     \caption{Caption text here.}
-     \label{fig:my-label}
-   \end{figure}
-   ```
-
-### Add a Table
-
-1. Create `tables/my-table.tex` with just the tabular content:
-   ```latex
-   \begin{tabular}{lcc}
-     \toprule
-     Header A & Header B & Header C \\
-     \midrule
-     Row 1    & Data     & Data     \\
-     Row 2    & Data     & Data     \\
-     \bottomrule
-   \end{tabular}
-   ```
-2. Include in a section using the helper:
-   ```latex
-   \instab{My Table Caption}{my-table.tex}{my-label}
-   % Reference: \cref{tab:my-label}
-   ```
-
-### Add a Bibliography Entry
-
-1. Add entries to `bibliography.bib` in standard BibTeX format:
-   ```bibtex
-   @article{smith2024example,
-     author  = {Smith, John and Doe, Jane},
-     title   = {An Example Article},
-     journal = {Journal of Examples},
-     year    = {2024},
-     volume  = {1},
-     pages   = {1--10},
-     doi     = {10.1234/example},
-   }
-   ```
-2. Cite in text:
-   ```latex
-   Recent work \parencite{smith2024example} shows...
-   \textcite{smith2024example} demonstrated that...
-   ```
-3. Biber processes citations automatically during build.
-
-### Cross-Referencing
-
-Use `cleveref` for automatic reference formatting:
-```latex
-\cref{sec:introduction}     % → Section 1
-\cref{fig:my-label}         % → Figure 1
-\cref{tab:my-label}         % → Table 1
-\Cref{sec:introduction}     % → Section 1  (sentence start)
-```
-
----
-
-## Quality Gates
-
-| Gate | What it checks | When |
-|------|---------------|------|
-| Undefined refs | `\ref`, `\cref` to missing labels | Build (latexmk + post-hook) |
-| Undefined citations | `\cite` to missing bib entries | Build (latexmk + post-hook) |
-| Halt on error | Compilation errors stop the build | `-halt-on-error` flag |
-| chktex lint | Style/syntax advisories | `./scripts/lint.sh` or CI (never blocks) |
-| CI build | Full build on every push/PR | GitHub Actions |
-
-### chktex (optional linting)
-
-If `chktex` is installed (`which chktex`), LaTeX Workshop runs it automatically.
-To install on macOS: it ships with TeX Live (already available).
-To bypass a specific warning, add to the line:
-```latex
-Some text  % chktex 1
-```
-
----
-
-## Design Decisions
-
-| Decision | Choice | Rationale |
-|----------|--------|-----------|
-| Engine | XeLaTeX | Unicode support, system fonts, modern typography |
-| Bibliography | biblatex + Biber | Full Unicode, flexible styles, native XeLaTeX compat |
-| Citation style | `authoryear-comp` | Standard academic format, compact |
-| Cross-refs | cleveref | Auto-formats "Figure 1", "Section 2" consistently |
-| Fonts | TeX Gyre (Termes/Heros/Cursor) | Ship with TeX Live, no external deps, professional |
-| Output dir | `output/` | Keeps root clean, gitignored |
-| Build tool | latexmk | Handles multi-pass, dependency tracking automatically |
-
----
-
-## Troubleshooting
-
-**"Font not found"**: Ensure TeX Live 2025 is installed (`tlmgr install tex-gyre`).
-
-**"Biber error"**: Run `./scripts/clean.sh` then `./scripts/build.sh` — stale `.bcf` files cause this.
-
-**"Undefined references" persist**: Ensure `latexmk` runs enough passes (configured for up to 5 in `.latexmkrc`).
-
-**VS Code not building**: Check that LaTeX Workshop is installed and `output/` directory exists.
 # ISI_Paper
-# ISI_Paper
+
+LaTeX sources and built PDFs for the ISI Paper Series. The International Sovereignty Index (ISI) scores how concentrated each EU-27 country's critical foreign suppliers are. It applies Herfindahl-Hirschman concentration on six axes (financial, energy, technology, defence, critical inputs, logistics) and averages them into one composite between 0 and 1. The code that computes the scores is in [isi-backend](https://github.com/sebastiandrazsky/isi-backend).
+
+The papers are published under the name International Sovereignty Institute, Research Unit. The series covers methodology v1.0 and the 2024 data vintage.
+
+| Document | Sources | Built PDF | DOI |
+|---|---|---|---|
+| Paper 1, Technical Specification v1.0 (February 2026) | `main.tex`, `sections/` | `main.pdf` | [10.5281/zenodo.18764227](https://doi.org/10.5281/zenodo.18764227) |
+| Paper 2, EU-27 Empirical Results 2024, v1.0 (February 2026) | `paper2/` | `paper2/main.pdf` | [10.5281/zenodo.18764170](https://doi.org/10.5281/zenodo.18764170) |
+| Paper 3, External Supplier Concentration in the EU-27, English (February 2026) | `paper3_en/` | `paper3_en/main.pdf` | |
+| Paper 3, German edition | `paper3/` | `paper3/main.pdf` | |
+| Country briefs, 27 four-page profiles (March 2026) | `country_briefs/` | `country_briefs/ISI_EU27_country_briefs.pdf` | |
+
+Paper 1 defines the index and Paper 2 reports the 2024 results for all 27 countries. Paper 3 is a 9-page brief built around one result from Paper 2: the defence and logistics axes together account for 69.4% of the cross-country variance in the composite.
+
+## Install
+
+You need TeX Live with pdfLaTeX, BibTeX and latexmk. The builds were checked with TeX Live 2025, and a full install has every package Paper 2 uses. On a smaller install, `tlmgr install tex-gyre` adds the fonts. Merging the country briefs uses `pdfunite` from Poppler, and regenerating the tables needs Python 3.10 or later with NumPy 2.0 or later.
+
+## Build
+
+```bash
+latexmk -pdf main.tex                      # Paper 1, writes output/main.pdf
+make -B -C paper2 main.pdf                 # Paper 2, writes paper2/main.pdf
+(cd paper3_en && latexmk -pdf main.tex)    # Paper 3, English
+(cd paper3 && latexmk -pdf main.tex)       # Paper 3, German
+```
+
+Pass `-pdf` for Paper 1. The root `.latexmkrc` defaults to XeLaTeX, and the shared style file only works with pdfLaTeX. Pass `-B` for Paper 2: in a fresh clone `make` can treat the committed `main.pdf` as up to date and skip the build.
+
+The country briefs build one file at a time, two passes each, and are then merged:
+
+```bash
+cd country_briefs
+for f in isi_country_brief_??.tex; do
+  TEXINPUTS=..: pdflatex -interaction=nonstopmode "$f"
+  TEXINPUTS=..: pdflatex -interaction=nonstopmode "$f"
+done
+pdfunite isi_country_brief_??.pdf ISI_EU27_country_briefs.pdf
+```
+
+`TEXINPUTS=..:` points pdfLaTeX at the style file in the repository root, because the link in `country_briefs/` only resolves on the author's machine.
+
+[docs/building.md](docs/building.md) has the details for each paper, the Makefile targets, known problems and a list of build files that still assume XeLaTeX.
+
+## How it works
+
+`isi-series.sty` in the repository root holds the shared layout: TeX Gyre fonts, A4 margins, numbered natbib citations and the title page macros. The `isi-series.sty` files in `paper2/`, `paper3/` and `paper3_en/` are relative symlinks that lead to it, so a change to the root file reaches all of them. The one in `country_briefs/` points to an absolute path on the author's machine instead.
+
+`paper2/scripts/isi_results_paper2.py` embeds the 27 country scores and writes the table fragments and plot data in `paper2/tables/`. `paper3/scripts/isi_results_paper3.py` does the same for `paper3/tables/`.
+
+[docs/papers.md](docs/papers.md) lists what each directory contains, including the drafts that the current builds do not use, and the release tags.
+
+## Checks
+
+There are no unit tests. The checks are a warning audit for Paper 2 and a chktex pass over Paper 1:
+
+```bash
+make -B -C paper2        # builds Paper 2, then fails if its log has any overfull box or warning
+make -C paper2 audit     # prints those warnings from the last build
+./scripts/lint.sh        # chktex on main.tex, preamble/ and sections/, advisory, always exits 0
+```
+
+The Paper 2 audit does not pass today. [docs/building.md](docs/building.md) has the numbers.
+
+To confirm the tables reproduce, run both scripts and check that git sees no change:
+
+```bash
+python3 paper2/scripts/isi_results_paper2.py
+python3 paper3/scripts/isi_results_paper3.py
+git status --short paper2/tables paper3/tables
+```
+
+## Citation
+
+Cite Papers 1 and 2 by their Zenodo DOIs. [docs/papers.md](docs/papers.md#citation) has BibTeX entries.
+
+## License
+
+All rights reserved.
