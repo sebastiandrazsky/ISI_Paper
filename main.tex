@@ -1,22 +1,14 @@
-% =============================================================================
-% main.tex — Top-level orchestrator for ISI Technical Specification
-% =============================================================================
-% Engine:  pdfLaTeX
-% Build:   pdflatex main.tex && bibtex main && pdflatex main.tex (×2)
-% Bib:     BibTeX + natbib (via isi-series.sty)
-% =============================================================================
+% ISI Paper 1: Technical Specification.
+% Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
 \documentclass[12pt,a4paper]{article}
 
 \emergencystretch=2em
 
-% --- ISI Paper Series shared template ----------------------------------------
 \usepackage{isi-series}
 
-% --- Paper-specific packages -------------------------------------------------
 \usepackage{threeparttable}
 \usepackage{xspace}
 
-% --- Paper-specific macros ---------------------------------------------------
 \newcommand{\axis}[1]{Axis~#1}
 \DeclareMathOperator{\clamp}{clamp}
 \newcommand{\ie}{i.e.\@\xspace}
@@ -24,7 +16,6 @@
 \newcommand{\cf}{cf.\@\xspace}
 \newcommand{\etal}{et~al.\@\xspace}
 
-% --- PDF metadata ------------------------------------------------------------
 \hypersetup{
   pdftitle={International Sovereignty Index (ISI) -- Technical Specification v1.0},
   pdfauthor={International Sovereignty Institute -- Research Unit},
@@ -38,14 +29,11 @@
   \def\leavevmode@ifvmode{}%
 }
 
-% --- Graphics Path -----------------------------------------------------------
 \graphicspath{{figures/}}
 
-% =============================================================================
 \begin{document}
 \hypersetup{pageanchor=false}
 
-% --- Title Page --------------------------------------------------------------
 \isititlepage{Paper~1}{%
   International Sovereignty Index (ISI)\\[0.3em]
   Technical Specification\\[0.5cm]
@@ -63,7 +51,6 @@ composite indicator, Herfindahl--Hirschman, determinism, integrity chain
 \hypersetup{pageanchor=true}
 \pagenumbering{arabic}%  resets to page 1
 
-% --- Body --------------------------------------------------------------------
 \input{sections/01_introduction}
 \input{sections/02_data_architecture}
 \input{sections/03_mathematical_framework}
@@ -85,13 +72,11 @@ composite indicator, Herfindahl--Hirschman, determinism, integrity chain
 \newpage
 \input{sections/16_architecture_overview}
 
-% --- Bibliography ------------------------------------------------------------
 \newpage
 \begingroup\emergencystretch=2em\hbadness=10000
 \bibliography{bibliography}
 \endgroup
 
-% --- Appendices --------------------------------------------------------------
 \newpage
 \appendix
 \input{sections/A0_appendix}

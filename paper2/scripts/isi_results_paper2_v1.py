@@ -1,33 +1,13 @@
 #!/usr/bin/env python3
-"""
-ISI Results Paper 2 -- Computation Engine
-=========================================
-Reads the ISI v1.0 EU-27 snapshot (embedded) and produces all derived
-tables for Paper 2:
-  - Leave-one-axis-out (LOO) composites + Spearman correlations
-  - Z-score standardized composites + rank comparison
-  - Dirichlet weight perturbation (Monte Carlo) rank volatility
-  - Winsorization (cap Axis 4 & 6 at p95) + rank comparison
-  - Axis dominance table (max axis, 2nd max per country)
-  - Variance contribution decomposition
-  - Lorenz curve coordinates for composite
-  - Top-5 / Bottom-5 per axis
+"""Compute Paper 2 tables and plot data from the embedded ISI v1.0 EU-27 snapshot.
 
-All output is printed as LaTeX table fragments to stdout and also
-written to ../tables/ as individual .tex files.
-
-Usage:
-    python isi_results_paper2.py
-
-No external dependencies beyond numpy (ships with most scientific Python).
+Writes LaTeX tables and pgfplots .dat files to ../tables/. Requires numpy.
 """
 
 import numpy as np
 import os
 import sys
 from io import StringIO
-
-# -- Authoritative ISI v1.0 Snapshot -----------------------------------------
 
 AXIS_NAMES = [
     "Financial", "Energy", "Technology",
@@ -74,7 +54,6 @@ DATA = [
 N = len(DATA)
 assert N == 27
 
-# Parse into arrays
 ISO   = [d[0] for d in DATA]
 NAMES = [d[1] for d in DATA]
 RANKS = np.array([d[2] for d in DATA])
@@ -82,7 +61,6 @@ COMP  = np.array([d[3] for d in DATA])
 CLASS = [d[4] for d in DATA]
 AXES  = np.array([[d[5+j] for j in range(6)] for d in DATA])  # shape (27,6)
 
-# Output directory
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tables")
 os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -93,35 +71,30 @@ def write_table(filename, content):
     print(f"  Written: {path}")
 
 def rankdata(x):
-    """Rank data (1 = highest value). Handles ties by averaging."""
+    """Return 1-based ranks, 1 for the highest value. Ties are not averaged."""
     n = len(x)
-    order = np.argsort(-x)  # descending
+    order = np.argsort(-x)
     ranks = np.empty(n, dtype=float)
     ranks[order] = np.arange(1, n+1, dtype=float)
     return ranks
 
 def spearman_corr(r1, r2):
-    """Spearman rank correlation between two rank arrays."""
+    """Spearman's rho for two rank vectors, using the no-ties formula."""
     d = r1 - r2
     n = len(r1)
     return 1.0 - (6.0 * np.sum(d**2)) / (n * (n**2 - 1))
 
 
-# ===========================================================================
-# 1. AXIS DOMINANCE TABLE
-# ===========================================================================
 print("\n" + "="*72)
 print("1. AXIS DOMINANCE")
 print("="*72)
 
 max_axis_idx = np.argmax(AXES, axis=1)
-# Second max
 second_max_idx = np.zeros(N, dtype=int)
 for i in range(N):
     sorted_idx = np.argsort(-AXES[i])
     second_max_idx[i] = sorted_idx[1]
 
-# Count how many countries have each axis as max
 axis_dom_counts = np.zeros(6, dtype=int)
 for i in range(N):
     axis_dom_counts[max_axis_idx[i]] += 1
@@ -154,16 +127,12 @@ lines.append("\\end{longtable}")
 write_table("T07_axis_dominance.tex", "\n".join(lines))
 
 
-# ===========================================================================
-# 2. VARIANCE CONTRIBUTION DECOMPOSITION
-# ===========================================================================
 print("\n" + "="*72)
 print("2. VARIANCE CONTRIBUTION")
 print("="*72)
 
 axis_vars = np.var(AXES, axis=0, ddof=0)  # population variance per axis
 total_var_sum = np.sum(axis_vars)
-# Covariance contribution
 cov_matrix = np.cov(AXES.T, ddof=0)  # 6x6 population covariance
 total_composite_var = np.var(COMP, ddof=0)
 # Composite = mean of 6 axes, so Var(composite) = (1/36) * sum of all cov entries
@@ -201,9 +170,6 @@ for j in range(6):
     print(f"  {AXIS_NAMES[j]:20s}: var={axis_vars[j]:.8f}  marginal={marginal_contrib[j]:.8f}  pct={pct_contrib[j]:.2f}%")
 
 
-# ===========================================================================
-# 3. LEAVE-ONE-AXIS-OUT (LOO)
-# ===========================================================================
 print("\n" + "="*72)
 print("3. LEAVE-ONE-AXIS-OUT")
 print("="*72)
@@ -223,13 +189,11 @@ for j in range(6):
     loo_spearman[j] = spearman_corr(baseline_ranks, lr)
     print(f"  Drop {AXIS_NAMES[j]:20s}: Spearman rho = {loo_spearman[j]:.6f}")
 
-# Max rank change per country across all LOO
 max_rank_change = np.zeros(N, dtype=int)
 for i in range(N):
     changes = [abs(baseline_ranks[i] - loo_ranks[i, j]) for j in range(6)]
     max_rank_change[i] = int(max(changes))
 
-# Table T9: LOO summary
 lines = []
 lines.append("% Table T9: Leave-one-axis-out rank changes")
 lines.append("\\begin{table}[htbp]")
@@ -249,7 +213,6 @@ lines.append("\\end{tabular}")
 lines.append("\\end{table}")
 write_table("T09_loo_summary.tex", "\n".join(lines))
 
-# Detailed LOO rank table (Appendix B)
 lines = []
 lines.append("% Appendix Table: LOO detailed ranks")
 lines.append("\\begin{longtable}{@{}rl" + "r"*6 + "r@{}}")
@@ -283,16 +246,13 @@ lines.append("\\end{longtable}")
 write_table("TB1_loo_detail.tex", "\n".join(lines))
 
 
-# ===========================================================================
-# 4. Z-SCORE STANDARDIZED COMPOSITE
-# ===========================================================================
 print("\n" + "="*72)
 print("4. Z-SCORE STANDARDIZED COMPOSITE")
 print("="*72)
 
 axis_means = np.mean(AXES, axis=0)
 axis_stds_pop = np.std(AXES, axis=0, ddof=0)
-Z = (AXES - axis_means) / axis_stds_pop  # z-score each axis
+Z = (AXES - axis_means) / axis_stds_pop
 z_composite = np.mean(Z, axis=1)
 z_ranks = rankdata(z_composite)
 z_spearman = spearman_corr(baseline_ranks, z_ranks)
@@ -316,7 +276,6 @@ lines.append("\\midrule")
 lines.append("\\endhead")
 lines.append("\\bottomrule")
 lines.append("\\endlastfoot")
-# Sort by baseline rank
 order = np.argsort(baseline_ranks)
 for i in order:
     delta = int(abs(baseline_ranks[i] - z_ranks[i]))
@@ -325,9 +284,6 @@ lines.append("\\end{longtable}")
 write_table("T10_zscore_ranks.tex", "\n".join(lines))
 
 
-# ===========================================================================
-# 5. DIRICHLET WEIGHT PERTURBATION (MONTE CARLO)
-# ===========================================================================
 print("\n" + "="*72)
 print("5. DIRICHLET WEIGHT PERTURBATION")
 print("="*72)
@@ -342,7 +298,6 @@ for t in range(N_MC):
     mc_comp = AXES @ w
     mc_ranks[:, t] = rankdata(mc_comp)
 
-# Summary statistics per country
 mean_rank = np.mean(mc_ranks, axis=1)
 std_rank = np.std(mc_ranks, axis=1, ddof=0)
 p5_rank = np.percentile(mc_ranks, 5, axis=1)
@@ -374,23 +329,18 @@ for i in order:
 lines.append("\\end{longtable}")
 write_table("T11_dirichlet_volatility.tex", "\n".join(lines))
 
-# Also compute mean Spearman across MC draws
 mc_spearmans = np.array([spearman_corr(baseline_ranks, mc_ranks[:, t]) for t in range(N_MC)])
 print(f"  Mean Spearman rho across {N_MC} MC draws: {np.mean(mc_spearmans):.6f}")
 print(f"  Std  Spearman rho:                        {np.std(mc_spearmans):.6f}")
 print(f"  Min  Spearman rho:                        {np.min(mc_spearmans):.6f}")
 print(f"  Max  Spearman rho:                        {np.max(mc_spearmans):.6f}")
 
-# Countries with highest rank volatility
 print("\n  Top 5 most volatile:")
 vol_order = np.argsort(-std_rank)
 for idx in vol_order[:5]:
     print(f"    {NAMES[idx]:15s}: mean_rk={mean_rank[idx]:.2f} std={std_rank[idx]:.2f} band=[{p5_rank[idx]:.0f},{p95_rank[idx]:.0f}]")
 
 
-# ===========================================================================
-# 6. WINSORIZATION (CAP AXIS 4 & 6 AT P95)
-# ===========================================================================
 print("\n" + "="*72)
 print("6. WINSORIZATION")
 print("="*72)
@@ -431,9 +381,6 @@ lines.append("\\end{longtable}")
 write_table("T12_winsorization.tex", "\n".join(lines))
 
 
-# ===========================================================================
-# 7. TOP-5 / BOTTOM-5 PER AXIS
-# ===========================================================================
 print("\n" + "="*72)
 print("7. TOP-5 / BOTTOM-5 PER AXIS")
 print("="*72)
@@ -453,7 +400,7 @@ lines.append("\\midrule")
 for j in range(6):
     sorted_idx = np.argsort(-AXES[:, j])
     top5 = sorted_idx[:5]
-    bot5 = sorted_idx[-5:][::-1]  # reversed so worst is last
+    bot5 = sorted_idx[-5:][::-1]  # least concentrated first
     for k in range(5):
         prefix = AXIS_NAMES[j] if k == 0 else ""
         ti = top5[k]
@@ -468,9 +415,6 @@ lines.append("\\end{table}")
 write_table("T06_axis_top_bottom.tex", "\n".join(lines))
 
 
-# ===========================================================================
-# 8. LORENZ CURVE COORDINATES
-# ===========================================================================
 print("\n" + "="*72)
 print("8. LORENZ CURVE")
 print("="*72)
@@ -481,7 +425,6 @@ pop_share = np.arange(1, N+1) / N
 gini = 1.0 - 2.0 * np.trapezoid(cum_share, pop_share)
 print(f"  Gini coefficient of composite: {gini:.6f}")
 
-# Write coordinates for pgfplots
 lines = []
 lines.append("% Lorenz curve coordinates for pgfplots")
 lines.append("% Format: population_share cumulative_score_share")
@@ -491,9 +434,6 @@ for k in range(N):
 write_table("lorenz_coords.dat", "\n".join(lines))
 
 
-# ===========================================================================
-# 9. AXIS RANK TABLES (for Appendix A)
-# ===========================================================================
 print("\n" + "="*72)
 print("9. AXIS RANK TABLES")
 print("="*72)
@@ -524,14 +464,10 @@ for j in range(6):
     print(f"  Written axis ranking: {AXIS_NAMES[j]}")
 
 
-# ===========================================================================
-# 10. HISTOGRAM COORDINATES FOR PGFPLOTS
-# ===========================================================================
 print("\n" + "="*72)
 print("10. HISTOGRAM/ECDF COORDINATES")
 print("="*72)
 
-# Composite values sorted for ECDF
 sorted_comp = np.sort(COMP)
 lines = []
 lines.append("% ECDF coordinates")
@@ -540,7 +476,7 @@ for k in range(N):
     lines.append(f"{sorted_comp[k]:.8f} {(k+1)/N:.8f}")
 write_table("ecdf_coords.dat", "\n".join(lines))
 
-# Histogram bin counts (10 bins)
+# 8 edges give 7 bins of width 0.05 on [0.20, 0.55]
 bin_edges = np.linspace(0.20, 0.55, 8)
 hist_counts, _ = np.histogram(COMP, bins=bin_edges)
 lines = []
@@ -551,9 +487,6 @@ for k in range(len(hist_counts)):
 write_table("histogram_coords.dat", "\n".join(lines))
 
 
-# ===========================================================================
-# 11. RADAR PLOT DATA PER COUNTRY (for TikZ)
-# ===========================================================================
 print("\n" + "="*72)
 print("11. RADAR PLOT DATA")
 print("="*72)
@@ -570,9 +503,6 @@ for iso in selected:
     print(f"  {NAMES[idx]}: {AXES[idx,:]}")
 
 
-# ===========================================================================
-# 12. BOXPLOT STATS PER AXIS (for pgfplots)
-# ===========================================================================
 print("\n" + "="*72)
 print("12. BOXPLOT STATISTICS")
 print("="*72)
@@ -590,9 +520,6 @@ for j in range(6):
     print(f"  {AXIS_NAMES[j]:20s}: Q1={q1:.4f} Med={med:.4f} Q3={q3:.4f} Lo={whisker_lo:.4f} Hi={whisker_hi:.4f} Out_lo={len(outliers_lo)} Out_hi={len(outliers_hi)}")
 
 
-# ===========================================================================
-# DONE
-# ===========================================================================
 print("\n" + "="*72)
 print("ALL COMPUTATIONS COMPLETE")
 print(f"Output tables written to: {OUT_DIR}")

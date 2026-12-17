@@ -17,7 +17,6 @@
 \addplot[blue!70, thick, const plot mark right] table[x index=0, y index=1]
   {tables/ecdf_coords.dat};
 \addlegendentry{Empirical CDF}
-% Reference line at mean
 \draw[red, dashed, thin] (axis cs:0.33815860,0) -- (axis cs:0.33815860,1.05);
 \node[red, font=\tiny, anchor=south west] at (axis cs:0.34,0.5) {Mean};
 \end{axis}

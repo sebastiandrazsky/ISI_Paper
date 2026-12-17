@@ -15,10 +15,8 @@
   legend style={font=\footnotesize},
   axis equal image,
 ]
-% 45-degree line of perfect equality
 \addplot[gray, dashed, thin] coordinates {(0,0) (1,1)};
 \addlegendentry{Perfect equality}
-% Lorenz curve from data
 \addplot[blue!70, thick] table[x index=0, y index=1]
   {tables/lorenz_coords.dat};
 \addlegendentry{Lorenz curve (Gini = 0.1155)}

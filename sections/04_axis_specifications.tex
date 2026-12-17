@@ -1,4 +1,3 @@
-% sections/04_axis_specifications.tex
 \section{Axis Specifications}\label{sec:axis-specifications}
 
 This section specifies each of the six thematic axes as implemented in the
@@ -7,7 +6,6 @@ economic concept measured, (ii)~the data source and product/flow scope,
 (iii)~the channel decomposition and aggregation variant, (iv)~the
 fallback-basis logic, and (v)~boundary conditions.
 
-% =========================================================================
 \subsection{Axis~1: Financial Sovereignty}\label{sec:axis:finance}
 
 \paragraph{Concept.}
@@ -49,7 +47,6 @@ Countries absent from the BIS reporting population receive
 \(C_i^{(B)} = \text{null}\).  If both channels are null the axis score is
 null and flagged \texttt{W-ZER}.
 
-% =========================================================================
 \subsection{Axis~2: Energy Dependency}\label{sec:axis:energy}
 
 \paragraph{Concept.}
@@ -84,7 +81,6 @@ subject to the missing-axis coverage rule (\cref{sec:agg:missing}).  If
 imports exist for only one or two fuel categories, the denominator
 \(|\mathcal{F}_i|\) adjusts to the number of non-zero categories.
 
-% =========================================================================
 \subsection{Axis~3: Technology and Semiconductor Dependency}%
 \label{sec:axis:technology}
 
@@ -117,7 +113,6 @@ normal case for all EU-27 states).  \texttt{A\_ONLY} / \texttt{B\_ONLY} /
 Countries with zero recorded semiconductor imports receive axis
 score null.
 
-% =========================================================================
 \subsection{Axis~4: Defence Industrial Dependency}\label{sec:axis:defence}
 
 \paragraph{Concept.}
@@ -165,7 +160,6 @@ snapshot, every EU-27 member state records at least one transfer event
 in the 2019--2024 window; this boundary condition is therefore not
 triggered for any country in the published output.
 
-% =========================================================================
 \subsection{Axis~5: Critical Inputs / Raw Materials}%
 \label{sec:axis:critical-inputs}
 
@@ -199,7 +193,6 @@ As for Axis~1 (\texttt{BOTH} / \texttt{A\_ONLY} / \texttt{B\_ONLY} /
 Countries with zero recorded critical-material imports receive axis
 score null.
 
-% =========================================================================
 \subsection{Axis~6: Logistics and Freight Dependency}%
 \label{sec:axis:logistics}
 
@@ -230,7 +223,6 @@ the maritime mode is excluded from their tonnage-weighted average
 (denominator adjusts automatically).  Countries with complete absence of
 transport data receive axis score null.
 
-% =========================================================================
 \subsection{Axis Summary}\label{sec:axis:summary}
 
 \Cref{tab:axis-summary} provides a compact reference.

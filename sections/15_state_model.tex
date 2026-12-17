@@ -1,4 +1,3 @@
-% sections/15_state_model.tex
 \section{Formal Computational State Model}\label{sec:state-model}
 
 This section defines the \ISI computation pipeline as a deterministic finite
@@ -7,7 +6,6 @@ transition function, and every irreversibility constraint.  Conforming
 implementations SHALL realise the state transitions in the order specified
 below; no reordering, merging, or elision of states is permitted.
 
-% -------------------------------------------------------------------------
 \subsection{State Definitions}\label{sec:state:defs}
 
 The pipeline comprises ten discrete states, designated \textbf{S0}
@@ -84,7 +82,6 @@ vector~\(\theta\)).
 
 \end{description}
 
-% -------------------------------------------------------------------------
 \subsection{Transition Functions}\label{sec:state:transitions}
 
 Each transition is designated \textbf{T\textit{n}} and maps from
@@ -142,7 +139,6 @@ methodology-parameter vector~\(\theta\); they produce no side effects.
 
 \end{description}
 
-% -------------------------------------------------------------------------
 \subsection{Irreversibility Points}\label{sec:state:irreversibility}
 
 Two transitions impose irreversible commitments on the pipeline state.
@@ -180,7 +176,6 @@ The two gates partition the pipeline into three zones:
     Modification is prohibited (\cref{sec:snapshot:immutability}).
 \end{enumerate}
 
-% -------------------------------------------------------------------------
 \subsection{State Mutation Prohibition}\label{sec:state:mutation}
 
 The pipeline is a strict feed-forward computation.  The following mutation
@@ -202,7 +197,6 @@ rules SHALL be enforced:
     \cref{sec:state:defs}.
 \end{enumerate}
 
-% -------------------------------------------------------------------------
 \subsection{Scenario Engine as Non-State-Altering Branch}%
 \label{sec:state:scenario}
 
@@ -237,7 +231,6 @@ where \(\mathrm{S5'_{\mathrm{ephemeral}}}\) is a transient artefact that
 is never committed to~\textbf{S6} or any subsequent state.  The canonical
 state path S0\,\(\to\)\,\ldots\,\(\to\)\,S9 is unaffected.
 
-% -------------------------------------------------------------------------
 \subsection{Deterministic Transition Constraints}\label{sec:state:constraints}
 
 Every transition function \(f_n\) SHALL satisfy the following properties:
@@ -268,7 +261,6 @@ Every transition function \(f_n\) SHALL satisfy the following properties:
     \cref{sec:det:floating-point} and \cref{sec:det:serialisation}.
 \end{enumerate}
 
-% -------------------------------------------------------------------------
 \subsection{Axis-Completeness Invariant}\label{sec:state:completeness}
 
 The pipeline enforces a formal completeness requirement at
@@ -305,7 +297,6 @@ This rule ensures that no country enters the integrity chain
 (\textbf{S6}--\textbf{S8}) without a well-defined composite score
 and a complete or explicitly flagged axis set.
 
-% -------------------------------------------------------------------------
 \subsection{State Diagram Summary}\label{sec:state:diagram}
 
 The following notation summarises the state machine.  Each arrow is labelled

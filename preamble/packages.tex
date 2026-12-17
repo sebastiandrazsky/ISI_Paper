@@ -1,20 +1,13 @@
-% =============================================================================
-% preamble/packages.tex — Package loading (order matters)
-% =============================================================================
-% Engine: XeLaTeX only.  Do NOT compile with pdflatex.
-% Bibliography: biblatex + biber (chosen over natbib for Unicode support,
-%   flexible citation styles, and native XeLaTeX compatibility).
-% =============================================================================
+% Load order matters. Compile with XeLaTeX, not pdfLaTeX.
+% biblatex + biber rather than natbib, for Unicode support, flexible citation
+% styles and native XeLaTeX support.
 
-% --- Encoding & Fonts (XeLaTeX) ---------------------------------------------
 \usepackage{fontspec}                 % OpenType / TrueType font selection
 \usepackage{unicode-math}             % Unicode math symbols (optional, future-proof)
 
-% --- Language ----------------------------------------------------------------
 \usepackage[english]{babel}           % Hyphenation, captions, date formats
 \usepackage{csquotes}                 % Context-sensitive quotation (required by biblatex)
 
-% --- Layout & Typography -----------------------------------------------------
 \usepackage{geometry}                 % Page margins
 \usepackage{setspace}                 % Line spacing control
 \usepackage{parskip}                  % Paragraph spacing (no indent, skip instead)
@@ -24,10 +17,8 @@
 \usepackage{enumitem}                 % List customisation
 \usepackage{xspace}                   % Smart spacing after macros (\ie, \eg, etc.)
 
-% --- Colour ------------------------------------------------------------------
 \usepackage[dvipsnames,svgnames,x11names]{xcolor}  % Extended colour names
 
-% --- Graphics & Floats -------------------------------------------------------
 \usepackage{graphicx}                 % \includegraphics
 \usepackage{float}                    % [H] placement
 \usepackage{caption}                  % Caption formatting
@@ -37,16 +28,10 @@
 \usepackage{longtable}                % Multi-page tables
 \usepackage{multirow}                 % Row spanning
 
-% --- Mathematics (light, for notation) ---------------------------------------
-% NOTE: amsmath is loaded by unicode-math; amssymb is superseded by unicode-math.
-%       Do NOT load amssymb alongside unicode-math (symbol conflicts: \eth, etc.).
+% No amssymb: unicode-math loads amsmath and replaces amssymb, and loading
+% amssymb as well causes symbol clashes (\eth and others).
 \usepackage{siunitx}                  % Number formatting, alignment in tables
 
-% --- Code & Algorithms (optional, loaded but not required) -------------------
-% \usepackage{listings}               % Uncomment if code listings needed
-% \usepackage{algorithm2e}            % Uncomment if pseudocode needed
-
-% --- Bibliography ------------------------------------------------------------
 \usepackage[
   backend=biber,
   style=authoryear-comp,              % Author-year, compact: (Smith, 2024a,b)
@@ -64,7 +49,7 @@
 ]{biblatex}
 \addbibresource{bibliography.bib}
 
-% --- Cross-referencing (MUST be loaded last-ish) -----------------------------
+% hyperref must load after almost every other package.
 \usepackage[
   unicode,
   breaklinks=true,
@@ -81,9 +66,8 @@
   bookmarksopen=false,
 ]{hyperref}
 
-% cleveref MUST be loaded after hyperref
+% cleveref must load after hyperref.
 \usepackage[capitalise,noabbrev]{cleveref}  % \cref, \Cref — "Figure 1" not "fig. 1"
 
-% --- URL Line Breaking -------------------------------------------------------
 \setcounter{biburllcpenalty}{7000}    % Allow URL breaks at lowercase letters
 \setcounter{biburlucpenalty}{8000}    % Allow URL breaks at uppercase letters

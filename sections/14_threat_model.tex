@@ -1,4 +1,3 @@
-% sections/14_threat_model.tex
 \section{Threat Model and Trust Assumptions}\label{sec:threat-model}
 
 This section defines the adversary model, security goals, trust anchors,
@@ -9,7 +8,6 @@ layer.  Raw-data veracity is explicitly out of scope.
 Normative keywords (SHALL, SHALL NOT, MUST, MUST NOT, MAY, RECOMMENDED)
 are used in the sense defined by \citet{rfc2119} throughout this section.
 
-% -------------------------------------------------------------------------
 \subsection{Adversary Classes}\label{sec:threat:adversaries}
 
 The following adversary classes are considered.  Each class is designated
@@ -53,7 +51,6 @@ The following adversary classes are considered.  Each class is designated
 
 \end{description}
 
-% -------------------------------------------------------------------------
 \subsection{Security Goals}\label{sec:threat:goals}
 
 The integrity system SHALL provide the following guarantees:
@@ -87,7 +84,6 @@ The integrity system SHALL provide the following guarantees:
 
 \end{description}
 
-% -------------------------------------------------------------------------
 \subsection{Out-of-Scope Threats}\label{sec:threat:out-of-scope}
 
 The following threats are explicitly excluded from the security model:
@@ -124,7 +120,6 @@ The following threats are explicitly excluded from the security model:
     constitute a formal availability guarantee.
 \end{enumerate}
 
-% -------------------------------------------------------------------------
 \subsection{Trust Anchors}\label{sec:threat:trust-anchors}
 
 The security model rests on the following trust assumptions.  Violation of
@@ -160,7 +155,6 @@ any assumption invalidates the corresponding security goal.
 
 \end{description}
 
-% -------------------------------------------------------------------------
 \subsection{Mitigation Matrix}\label{sec:threat:mitigation}
 
 \Cref{tab:threat-mitigation} maps each adversary class to the integrity
@@ -190,7 +184,6 @@ mechanism that mitigates it and the security goal that is preserved.
   \end{tabularx}
 \end{table}
 
-% -------------------------------------------------------------------------
 \subsection{Key Rotation and Revocation Policy}\label{sec:threat:key-rotation}
 
 The following normative rules govern the Ed25519 signing key lifecycle:
@@ -238,7 +231,6 @@ The following normative rules govern the Ed25519 signing key lifecycle:
     access-controlled environment with audit logging.
 \end{enumerate}
 
-% -------------------------------------------------------------------------
 \subsection{Security Guarantees and Cryptographic Assumptions}%
 \label{sec:threat:crypto}
 

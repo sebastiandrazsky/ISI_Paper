@@ -1,17 +1,8 @@
-% =============================================================================
-% International Sovereignty Index (ISI) — Results Paper
-% EU-27, Vintage 2024, Methodology v1.0
-%
-% ISI Paper Series — Paper 2
-% International Sovereignty Institute — Research Unit
-% February 2026
-% =============================================================================
+% ISI Paper 2: Empirical Results (EU-27, vintage 2024, methodology v1.0).
 \documentclass[12pt,a4paper]{article}
 
-% --- ISI Paper Series shared template ----------------------------------------
 \usepackage{isi-series}
 
-% --- Paper-specific packages -------------------------------------------------
 \usepackage{threeparttable}
 \usepackage{adjustbox}
 \usepackage{pdflscape}
@@ -33,7 +24,6 @@
   stringstyle=\color{red!60!black},
 }
 
-% --- Paper-specific siunitx config ------------------------------------------
 \sisetup{
   detect-all,
   group-digits          = false,
@@ -46,11 +36,9 @@
   table-format          = 1.4,
 }
 
-% --- Paper-specific macros ---------------------------------------------------
 \newcommand{\Axis}[1]{Axis~#1}
 \newcommand{\country}[1]{\textit{#1}}
 
-% --- PDF metadata ------------------------------------------------------------
 \hypersetup{
   pdftitle={ISI Empirical Results: EU-27, Vintage 2024, Methodology v1.0},
   pdfauthor={International Sovereignty Institute -- Research Unit},
@@ -60,11 +48,9 @@
     composite indicator, supply-chain dependence, defence dependence},
 }
 
-% ── Document ─────────────────────────────────────────────────────────────────
 \begin{document}
 \hypersetup{pageanchor=false}
 
-% ---------- Title Page ----------
 \isititlepage{Paper~2}{%
   Empirical Results and\\[0.3em]
   Distributional Structure of the\\[0.3em]
@@ -124,11 +110,9 @@ composite indicator, supply-chain dependence, defence dependence
 \hypersetup{pageanchor=true}
 \pagenumbering{arabic}%  resets to page 1
 
-% ---------- Executive Summary ----------
 \input{sections/00_executive_summary}
 \newpage
 
-% ---------- Main Sections ----------
 \input{sections/01_introduction}
 \newpage
 \input{sections/02_data_construction}
@@ -149,17 +133,14 @@ composite indicator, supply-chain dependence, defence dependence
 \newpage
 \input{sections/09_conclusion}
 
-% ---------- Data Availability ----------
 \newpage
 \input{sections/10_data_availability}
 
-% ---------- References ----------
 \newpage
 \begingroup\emergencystretch=2em\hbadness=10000
 \bibliography{references}
 \endgroup
 
-% ---------- Appendices ----------
 \newpage
 \appendix
 \input{appendix/appendix_a_tables}

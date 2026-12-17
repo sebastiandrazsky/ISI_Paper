@@ -1,24 +1,16 @@
-% =============================================================================
-% International Sovereignty Index (ISI) — Paper 3
-% Externe Lieferantenkonzentration in der EU-27
-%
-% ISI Paper Series — Paper 3
-% International Sovereignty Institute — Research Unit
-% Februar 2026
-% =============================================================================
+% ISI Paper 3: Externe Lieferantenkonzentration in der EU-27 (German edition).
 \documentclass[12pt,a4paper]{article}
 
-% --- ISI Paper Series shared template ----------------------------------------
 \usepackage{isi-series}
 
-% --- German localisation (Paper 3 only; does not modify shared style) --------
+% German caption names, set here so the shared style stays unchanged.
 \addto\captionsenglish{%
   \renewcommand{\contentsname}{Inhaltsverzeichnis}%
   \renewcommand{\refname}{Literaturverzeichnis}%
   \renewcommand{\abstractname}{Zusammenfassung}%
 }
 
-% --- PDF metadata (ASCII only) -----------------------------------------------
+% Keep the PDF metadata ASCII-only.
 \hypersetup{
   pdftitle={Externe Lieferantenkonzentration in der EU-27:
             Empirische Befunde des International Sovereignty Index (2024)},
@@ -29,11 +21,9 @@
     variance decomposition, Austria},
 }
 
-% ── Document ─────────────────────────────────────────────────────────────────
 \begin{document}
 \hypersetup{pageanchor=false}
 
-% ---------- Title Page ----------
 \isititlepage{Paper~3}{%
   Externe Lieferanten\-konzentration\\[0.3em]
   in der EU-27:\\[0.3em]
@@ -72,10 +62,8 @@ R\"ustungsabh\"angigkeit\\[0.08cm]
 \hypersetup{pageanchor=true}
 \pagenumbering{arabic}
 
-% ---------- Body ----------
 \input{sections/brief_body}
 
-% ---------- References ----------
 \begingroup\emergencystretch=2em\hbadness=10000
 \bibliography{references}
 \endgroup

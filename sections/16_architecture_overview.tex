@@ -1,4 +1,3 @@
-% sections/16_architecture_overview.tex
 \section{System Architecture Overview}\label{sec:architecture-overview}
 
 The \ISI system is organised into four layers.  Each layer encapsulates a
@@ -6,7 +5,6 @@ distinct set of responsibilities and invariants.  The layers are strictly
 ordered: each layer depends only on the layer below it; no upward or
 circular dependency exists.
 
-% -------------------------------------------------------------------------
 \subsection*{Layer~1\enspace Mathematical Layer}
 
 \begin{description}[style=sameline, leftmargin=1em]
@@ -25,7 +23,6 @@ circular dependency exists.
     (\cref{sec:state-model}).
 \end{description}
 
-% -------------------------------------------------------------------------
 \subsection*{Layer~2\enspace Deterministic Computation Layer}
 
 \begin{description}[style=sameline, leftmargin=1em]
@@ -44,7 +41,6 @@ circular dependency exists.
     S4\,\(\to\)\,S5.
 \end{description}
 
-% -------------------------------------------------------------------------
 \subsection*{Layer~3\enspace Integrity Layer}
 
 \begin{description}[style=sameline, leftmargin=1em]
@@ -64,7 +60,6 @@ circular dependency exists.
     goals G-1 through G-4 (\cref{sec:threat-model}).
 \end{description}
 
-% -------------------------------------------------------------------------
 \subsection*{Layer~4\enspace Governance Layer}
 
 \begin{description}[style=sameline, leftmargin=1em]
